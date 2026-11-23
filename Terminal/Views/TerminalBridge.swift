@@ -170,7 +170,8 @@ struct LocalTerminalNSView: NSViewRepresentable {
             rows: settings.defaultRows,
             termName: settings.terminalType.rawValue,
             cursorStyle: settings.swiftTermCursorStyle,
-            scrollback: settings.scrollbackLines
+            scrollback: settings.scrollbackLines,
+            ansi256PaletteStrategy: .base16Lab
         )
         options.enableOsc8Hyperlinks = settings.enableOsc8Hyperlinks
         options.enableSixelReported = true

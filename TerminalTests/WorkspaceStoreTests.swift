@@ -27,21 +27,53 @@ struct WorkspaceStoreTests {
         #expect(light != dark)
     }
 
-    @Test func derivedPaletteKeepsANSIColorsReadable() throws {
-        for appearance in [Appearance.light, .dark] {
-            let colors = Theme.colors(for: appearance)
+    @Test func xcodeBase16PalettesAndGeneratedColors() throws {
+        let expected: [(Appearance, [String])] = [
+            (.dark, ["414453", "FF8170", "78C2B3", "D9C97C", "4EB0CC", "FF7AB2", "B281EB", "DFDFE0",
+                     "7F8C98", "FF8170", "ACF2E4", "FFA14F", "6BDFFF", "FF7AB2", "DABAFF", "DFDFE0"]),
+            (.light, ["B4D8FD", "D12F1B", "3E8087", "78492A", "0F68A0", "AD3DA4", "804FB8", "262626",
+                      "8A99A6", "D12F1B", "23575C", "78492A", "0B4F79", "AD3DA4", "4B21B0", "262626"])
+        ]
+        for (appearance, hexValues) in expected {
+            let colors = Theme.colors(for: appearance, primarySaturation: 0)
             #expect(colors.ansi.count == 16)
             #expect(Theme.terminalColors(colors.ansi).count == 16)
             #expect(Theme.contrast(colors.foreground, against: colors.background) >= 4.5)
-            for index in 0..<16 {
-                #expect(Theme.contrast(colors.ansi[index], against: colors.background) >= 4.5,
-                        "\(appearance) ANSI \(index)")
-            }
-            let red = try #require(colors.ansi[1].usingColorSpace(.deviceRGB))
-            let green = try #require(colors.ansi[2].usingColorSpace(.deviceRGB))
-            #expect(red.redComponent > red.greenComponent)
-            #expect(green.greenComponent > green.redComponent)
+            #expect(colors.ansi.map { Theme.hex(Color(nsColor: $0)) } == hexValues)
+
+            let terminal = Terminal(delegate: PaletteDelegate(),
+                                    options: TerminalOptions(ansi256PaletteStrategy: .base16Lab))
+            terminal.backgroundColor = Theme.terminalColors([colors.background])[0]
+            terminal.foregroundColor = Theme.terminalColors([colors.foreground])[0]
+            let base16 = Theme.terminalColors(colors.ansi)
+            terminal.installPalette(colors: base16)
+            #expect(terminal.paletteColor(index: 0) == base16[0])
+            #expect(terminal.paletteColor(index: 16) != nil)
+            #expect(terminal.paletteColor(index: 231) != nil)
+            #expect(terminal.paletteColor(index: 255) != nil)
+            #expect(terminal.paletteColor(index: 256) == nil)
+            #expect(terminal.paletteColor(index: 16) != terminal.paletteColor(index: 231))
+            #expect(terminal.paletteColor(index: 232) != terminal.paletteColor(index: 255))
+            #expect(terminal.paletteColor(index: 16) == (appearance == .dark
+                ? terminal.backgroundColor : terminal.foregroundColor))
+            #expect(terminal.paletteColor(index: 231) == (appearance == .dark
+                ? terminal.foregroundColor : terminal.backgroundColor))
+
+            let originalCubeColor = terminal.paletteColor(index: 21)
+            let tinted = Theme.colors(for: appearance, primaryTint: .red)
+            terminal.installPalette(colors: Theme.terminalColors(tinted.ansi))
+            #expect(terminal.paletteColor(index: 21) != originalCubeColor)
+
+            let originalGray = terminal.paletteColor(index: 232)
+            let tintedBackground = Theme.colors(for: appearance, secondaryTint: .orange,
+                                                backgroundIntensity: 1, tintsBackground: true)
+            terminal.backgroundColor = Theme.terminalColors([tintedBackground.background])[0]
+            #expect(terminal.paletteColor(index: 232) != originalGray)
         }
+    }
+
+    private final class PaletteDelegate: TerminalDelegate {
+        func send(source: Terminal, data: ArraySlice<UInt8>) {}
     }
 
     @Test func tintsChangeDerivedANSIAndBackground() {
@@ -56,12 +88,19 @@ struct WorkspaceStoreTests {
         #expect(Theme.hex(Theme.color(hex: stored, default: .black)) == stored)
     }
 
-    @Test func extremeTintsStillProduceReadableANSIColors() {
+    @Test func defaultTintSwatchesUseTheVibrantPalette() {
+        #expect(Theme.tintOptions.map { Theme.hex($0) } == [
+            "FF6B5B", "F5B82E", "34C759", "18B7A0", "3478F6", "AF52DE"
+        ])
+        #expect(Theme.hex(Theme.defaultPrimaryTint) == "3478F6")
+    }
+
+    @Test func extremeTintsStillProduceReadableChromaticColors() {
         for appearance in [Appearance.light, .dark] {
             for (primary, secondary) in [(SwiftUI.Color.black, SwiftUI.Color.white),
                                          (.white, .black), (.red, .green)] {
                 let colors = Theme.colors(for: appearance, primaryTint: primary, secondaryTint: secondary)
-                for index in 0..<16 {
+                for index in [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14] {
                     #expect(Theme.contrast(colors.ansi[index], against: colors.background) >= 4.5,
                             "\(appearance) ANSI \(index)")
                 }
@@ -82,7 +121,7 @@ struct WorkspaceStoreTests {
                                         primarySaturation: 0)
         #expect(vividPalette.ansi[4] != mutedPalette.ansi[4])
         #expect(vividPalette.background == mutedPalette.background)
-        for index in 0..<16 {
+        for index in [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14] {
             #expect(Theme.contrast(mutedPalette.ansi[index], against: mutedPalette.background) >= 4.5)
         }
     }
@@ -93,16 +132,45 @@ struct WorkspaceStoreTests {
             let tinted = Theme.colors(for: appearance, backgroundIntensity: 1, tintsBackground: true)
             #expect(neutral.background != tinted.background)
             #expect(Theme.contrast(tinted.foreground, against: tinted.background) >= 4.5)
-            for color in tinted.ansi {
-                #expect(Theme.contrast(color, against: tinted.background) >= 4.5)
+            for index in [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14] {
+                #expect(Theme.contrast(tinted.ansi[index], against: tinted.background) >= 4.5)
             }
         }
 
         let bright = Theme.colors(for: .dark, secondaryTint: .white, backgroundIntensity: 1,
                                   tintsBackground: true)
         #expect(Theme.contrast(bright.foreground, against: bright.background) >= 4.5)
-        for color in bright.ansi {
-            #expect(Theme.contrast(color, against: bright.background) >= 4.5)
+        for index in [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14] {
+            #expect(Theme.contrast(bright.ansi[index], against: bright.background) >= 4.5)
+        }
+    }
+
+    @Test func strongerTintsRemainVisibleAndReadableAtMaximumIntensity() throws {
+        func colorDistance(_ first: NSColor, _ second: NSColor) throws -> CGFloat {
+            let a = try #require(first.usingColorSpace(.deviceRGB))
+            let b = try #require(second.usingColorSpace(.deviceRGB))
+            return sqrt(pow(a.redComponent - b.redComponent, 2)
+                        + pow(a.greenComponent - b.greenComponent, 2)
+                        + pow(a.blueComponent - b.blueComponent, 2))
+        }
+
+        for appearance in [Appearance.light, .dark] {
+            let base = appearance == .dark ? NSColor.black : .white
+            let vibrant = Theme.colors(for: appearance, primaryTint: .purple, secondaryTint: .orange,
+                                       primarySaturation: 1, backgroundIntensity: 1, tintsBackground: true)
+            let neutralForeground = Theme.colors(for: appearance, primaryTint: .purple, secondaryTint: .orange,
+                                                 primarySaturation: 0, backgroundIntensity: 1,
+                                                 tintsBackground: true)
+            let defaultIntensity = Theme.colors(for: appearance, secondaryTint: .orange,
+                                                backgroundIntensity: Theme.defaultBackgroundIntensity,
+                                                tintsBackground: true)
+
+            #expect(vibrant.ansi[4] != neutralForeground.ansi[4])
+            #expect(try colorDistance(vibrant.background, base) > colorDistance(defaultIntensity.background, base))
+            #expect(Theme.contrast(vibrant.foreground, against: vibrant.background) >= 4.5)
+            for index in [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14] {
+                #expect(Theme.contrast(vibrant.ansi[index], against: vibrant.background) >= 4.5)
+            }
         }
     }
 
@@ -119,25 +187,25 @@ struct WorkspaceStoreTests {
 
             let otherTint = Theme.colors(for: appearance, secondaryTint: .orange, backgroundIntensity: 1)
             #expect(system.background == otherTint.background)
-            #expect(system.ansi[4] != otherTint.ansi[4])
+            #expect(system.ansi == otherTint.ansi)
 
             let tinted = Theme.colors(for: appearance, secondaryTint: .orange,
                                       backgroundIntensity: 1, tintsBackground: true)
             #expect(tinted.background != system.background)
             #expect(Theme.contrast(system.foreground, against: system.background) >= 4.5)
-            for color in system.ansi {
-                #expect(Theme.contrast(color, against: system.background) >= 4.5)
+            for index in [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14] {
+                #expect(Theme.contrast(system.ansi[index], against: system.background) >= 4.5)
             }
         }
     }
 
-    @Test func primaryAndSecondaryBothInfluenceANSIColors() {
+    @Test func foregroundTintShiftsANSIColorsWithoutBackgroundTint() {
         let original = Theme.colors(for: .dark, primaryTint: .blue, secondaryTint: .teal)
         let changedPrimary = Theme.colors(for: .dark, primaryTint: .pink, secondaryTint: .teal)
         let changedSecondary = Theme.colors(for: .dark, primaryTint: .blue, secondaryTint: .orange)
         for index in [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14] {
             #expect(original.ansi[index] != changedPrimary.ansi[index])
-            #expect(original.ansi[index] != changedSecondary.ansi[index])
+            #expect(original.ansi[index] == changedSecondary.ansi[index])
         }
     }
 
