@@ -153,6 +153,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
             cached.processDelegate = context.coordinator
             context.coordinator.terminal = cached
             applyAppearance(to: cached, coordinator: context.coordinator)
+            cached.registerForDraggedTypes([.fileURL])
             for gr in cached.gestureRecognizers {
                 if let click = gr as? NSClickGestureRecognizer {
                     click.target = context.coordinator
@@ -179,6 +180,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
         options.maximumBidiParagraphRows = 500
         options.initialBidiArrowKeySwap = false
         let terminal = ConfirmingTerminalView(frame: .zero, options: options)
+        terminal.registerForDraggedTypes([.fileURL])
         terminal.font = settings.terminalFont
         terminal.linkReporting = .implicit
         terminal.linkHighlightMode = .hoverWithModifier
@@ -352,6 +354,37 @@ struct LocalTerminalNSView: NSViewRepresentable {
 
 final class ConfirmingTerminalView: LocalProcessTerminalView {
     var shellExecutable: String?
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        acceptsFileURLs(sender) ? .copy : []
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        acceptsFileURLs(sender) ? .copy : []
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard let urls = sender.draggingPasteboard.readObjects(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        ) as? [URL], !urls.isEmpty else {
+            return false
+        }
+
+        pasteText(urls.map { Self.shellEscapedPath($0.path) }.joined(separator: " "))
+        return true
+    }
+
+    private func acceptsFileURLs(_ sender: NSDraggingInfo) -> Bool {
+        sender.draggingPasteboard.canReadObject(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        )
+    }
+
+    private static func shellEscapedPath(_ path: String) -> String {
+        "'" + path.replacing("'", with: "'\\''") + "'"
+    }
 
     override func paste(_ sender: Any) {
         guard let text = NSPasteboard.general.string(forType: .string),
