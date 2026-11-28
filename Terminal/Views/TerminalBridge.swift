@@ -401,10 +401,10 @@ final class ConfirmingTerminalView: LocalProcessTerminalView {
         }
 
         let alert = NSAlert()
-        alert.messageText = "Paste multiple lines?"
-        alert.informativeText = "Pasted text may run commands in this terminal."
-        alert.addButton(withTitle: "Paste")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Paste multiple lines?")
+        alert.informativeText = String(localized: "Pasted text may run commands in this terminal.")
+        alert.addButton(withTitle: String(localized: "Paste"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         alert.beginSheetModal(for: window) { [weak self] response in
             guard response == .alertFirstButtonReturn else { return }
             self?.pasteText(text)

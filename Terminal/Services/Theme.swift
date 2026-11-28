@@ -28,7 +28,7 @@ enum Theme {
 
     struct Definition: Identifiable {
         let id: String
-        let name: String
+        let name: LocalizedStringResource
         let light: Palette
         let dark: Palette
     }

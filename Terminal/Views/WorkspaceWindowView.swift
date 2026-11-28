@@ -239,10 +239,10 @@ private final class WindowCloseDelegate: NSObject, NSWindowDelegate {
 
     private func confirm(for window: NSWindow) -> Bool {
         let alert = NSAlert()
-        alert.messageText = "Close window?"
-        alert.informativeText = "Processes are still running. Closing will terminate them."
-        alert.addButton(withTitle: "Close")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Close window?")
+        alert.informativeText = String(localized: "Processes are still running. Closing will terminate them.")
+        alert.addButton(withTitle: String(localized: "Close"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         alert.alertStyle = .warning
         return alert.runModal() == .alertFirstButtonReturn
     }
@@ -258,7 +258,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let menu = NSMenu(title: "")
         let newWindowItem = NSMenuItem(
-            title: "New Window",
+            title: String(localized: "New Window"),
             action: #selector(openNewWindow(_:)),
             keyEquivalent: ""
         )

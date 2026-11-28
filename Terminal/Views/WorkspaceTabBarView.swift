@@ -171,10 +171,10 @@ enum WorkspaceTabActions {
 
     private static func confirmClosingTab() -> Bool {
         let alert = NSAlert()
-        alert.messageText = "Close tab?"
-        alert.informativeText = "A process is still running. Closing this tab will terminate it."
-        alert.addButton(withTitle: "Close")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Close tab?")
+        alert.informativeText = String(localized: "A process is still running. Closing this tab will terminate it.")
+        alert.addButton(withTitle: String(localized: "Close"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         alert.alertStyle = .warning
         return alert.runModal() == .alertFirstButtonReturn
     }

@@ -19,11 +19,11 @@ import SwiftTerm
 enum Appearance: String, CaseIterable, Identifiable {
     case system, light, dark
     var id: String { rawValue }
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
-        case .system: return "System"
-        case .light: return "Light"
-        case .dark: return "Dark"
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
         }
     }
     var colorScheme: ColorScheme? {
@@ -38,10 +38,10 @@ enum Appearance: String, CaseIterable, Identifiable {
 enum ShellRunMode: String, CaseIterable, Identifiable {
     case defaultLoginShell, customCommand
     var id: String { rawValue }
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
-        case .defaultLoginShell: return "Default login shell"
-        case .customCommand: return "Custom command"
+        case .defaultLoginShell: "Default login shell"
+        case .customCommand: "Custom command"
         }
     }
 }
@@ -49,11 +49,11 @@ enum ShellRunMode: String, CaseIterable, Identifiable {
 enum ShellExitAction: String, CaseIterable, Identifiable {
     case closeIfClean, closeAlways, dontClose
     var id: String { rawValue }
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
-        case .closeIfClean: return "Close if shell exited cleanly"
-        case .closeAlways: return "Close the window"
-        case .dontClose: return "Don’t close the window"
+        case .closeIfClean: "Close if shell exited cleanly"
+        case .closeAlways: "Close the window"
+        case .dontClose: "Don’t close the window"
         }
     }
 }
@@ -72,11 +72,11 @@ enum AskBeforeClosingMode {
 enum TerminalCursorStyle: String, CaseIterable, Identifiable {
     case block, underline, bar
     var id: String { rawValue }
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
-        case .block: return "Block"
-        case .underline: return "Underline"
-        case .bar: return "Bar"
+        case .block: "Block"
+        case .underline: "Underline"
+        case .bar: "Bar"
         }
     }
 }
@@ -85,15 +85,15 @@ enum TitleLabelContent: String, CaseIterable, Identifiable {
     case terminalTitle, folderName, fullPath, processName, appName, custom, none
 
     var id: String { rawValue }
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
-        case .terminalTitle: return "Terminal title"
-        case .folderName: return "Folder name"
-        case .fullPath: return "Full path"
-        case .processName: return "Process name"
-        case .appName: return "App name"
-        case .custom: return "Custom text"
-        case .none: return "None"
+        case .terminalTitle: "Terminal title"
+        case .folderName: "Folder name"
+        case .fullPath: "Full path"
+        case .processName: "Process name"
+        case .appName: "App name"
+        case .custom: "Custom text"
+        case .none: "None"
         }
     }
 
@@ -140,12 +140,12 @@ enum TerminalBell: String, CaseIterable, Identifiable {
     case none, sound, visual, soundAndVisual
 
     var id: String { rawValue }
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
-        case .none: return "None"
-        case .sound: return "Sound"
-        case .visual: return "Visual"
-        case .soundAndVisual: return "Sound and visual"
+        case .none: "None"
+        case .sound: "Sound"
+        case .visual: "Visual"
+        case .soundAndVisual: "Sound and visual"
         }
     }
 

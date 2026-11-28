@@ -1,0 +1,424 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@ %@ pt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ pt"
+          }
+        }
+      }
+    },
+    "~ % ▌" : {
+
+    },
+    "~ % ls" : {
+
+    },
+    "A process is still running. Closing this pane will terminate it." : {
+
+    },
+    "A process is still running. Closing this tab will terminate it." : {
+
+    },
+    "Allows clickable links from terminal programs. Disabling keeps text detection only." : {
+
+    },
+    "App name" : {
+
+    },
+    "Appearance" : {
+
+    },
+    "Applies to new sessions." : {
+
+    },
+    "Ask before closing" : {
+
+    },
+    "Ask before closing window with running process" : {
+
+    },
+    "Automatically check for updates" : {
+
+    },
+    "Automatically conserve energy on battery power" : {
+
+    },
+    "Bar" : {
+
+    },
+    "Bell" : {
+
+    },
+    "Blink cursor" : {
+
+    },
+    "Block" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Check for Updates…" : {
+
+    },
+    "Choose whether Terminal follows the system appearance or stays light or dark." : {
+
+    },
+    "Choose…" : {
+
+    },
+    "Clear to Start" : {
+
+    },
+    "Close" : {
+
+    },
+    "Close %@" : {
+
+    },
+    "Close if shell exited cleanly" : {
+
+    },
+    "Close pane" : {
+
+    },
+    "Close Pane" : {
+
+    },
+    "Close pane?" : {
+
+    },
+    "Close Tab" : {
+
+    },
+    "Close tab?" : {
+
+    },
+    "Close the window" : {
+
+    },
+    "Close window?" : {
+
+    },
+    "Columns" : {
+
+    },
+    "Command" : {
+
+    },
+    "Compatibility" : {
+
+    },
+    "Cursor" : {
+
+    },
+    "Custom command" : {
+
+    },
+    "Custom subtitle" : {
+
+    },
+    "Custom text" : {
+
+    },
+    "Custom title" : {
+
+    },
+    "Dark" : {
+
+    },
+    "Declare terminal as" : {
+
+    },
+    "Decrease Font Size" : {
+
+    },
+    "Default login shell" : {
+
+    },
+    "Default size" : {
+
+    },
+    "Delete sends Control-H" : {
+
+    },
+    "Documents" : {
+
+    },
+    "Don’t close the window" : {
+
+    },
+    "e.g. /bin/zsh -l" : {
+
+    },
+    "Enable OSC 8 hyperlinks" : {
+
+    },
+    "Enable shell integration" : {
+
+    },
+    "Expand pane" : {
+
+    },
+    "Expand Pane" : {
+
+    },
+    "Fill window with pane" : {
+
+    },
+    "Find Next" : {
+
+    },
+    "Find Previous" : {
+
+    },
+    "Find…" : {
+
+    },
+    "Focus Pane Above" : {
+
+    },
+    "Focus Pane Below" : {
+
+    },
+    "Focus Pane to the Left" : {
+
+    },
+    "Focus Pane to the Right" : {
+
+    },
+    "Folder name" : {
+
+    },
+    "Font" : {
+
+    },
+    "Full path" : {
+
+    },
+    "General" : {
+
+    },
+    "Graphite" : {
+
+    },
+    "Increase Font Size" : {
+
+    },
+    "Input" : {
+
+    },
+    "Light" : {
+
+    },
+    "New Tab" : {
+
+    },
+    "New Tab (⌘T)" : {
+
+    },
+    "New Window" : {
+
+    },
+    "Next Prompt" : {
+
+    },
+    "None" : {
+
+    },
+    "Paste" : {
+
+    },
+    "Paste multiple lines?" : {
+
+    },
+    "Pasted text may run commands in this terminal." : {
+
+    },
+    "Previous Prompt" : {
+
+    },
+    "Process name" : {
+
+    },
+    "Processes are still running. Closing will terminate them." : {
+
+    },
+    "Rendering" : {
+
+    },
+    "Reset Font Size" : {
+
+    },
+    "Restore pane" : {
+
+    },
+    "Restore Pane" : {
+
+    },
+    "Restore pane layout" : {
+
+    },
+    "Retain %@ lines" : {
+
+    },
+    "Rows" : {
+
+    },
+    "Run" : {
+
+    },
+    "Scrollback" : {
+
+    },
+    "Sets TERM for new sessions." : {
+
+    },
+    "Sets TERM_PROGRAM and TERMINAL_SHELL_INTEGRATION for new sessions. Source the bundled zsh/bash scripts in your dotfiles for prompt marking." : {
+
+    },
+    "Settings" : {
+
+    },
+    "Settings…" : {
+
+    },
+    "Shell" : {
+
+    },
+    "Shell integration" : {
+
+    },
+    "Show Next Tab" : {
+
+    },
+    "Show Previous Tab" : {
+
+    },
+    "Show Tab 1" : {
+
+    },
+    "Show Tab 2" : {
+
+    },
+    "Show Tab 3" : {
+
+    },
+    "Show Tab 4" : {
+
+    },
+    "Show Tab 5" : {
+
+    },
+    "Show Tab 6" : {
+
+    },
+    "Show Tab 7" : {
+
+    },
+    "Show Tab 8" : {
+
+    },
+    "Show Tab 9" : {
+
+    },
+    "Shows a confirmation when a process is still running." : {
+
+    },
+    "Size applies to new windows. Native tab titles follow the window title." : {
+
+    },
+    "Sound" : {
+
+    },
+    "Sound and visual" : {
+
+    },
+    "Split horizontally" : {
+
+    },
+    "Split Horizontally" : {
+
+    },
+    "Split horizontally (⇧⌘D)" : {
+
+    },
+    "Split vertically" : {
+
+    },
+    "Split Vertically" : {
+
+    },
+    "Split vertically (⌘D)" : {
+
+    },
+    "Style" : {
+
+    },
+    "Subtitle" : {
+
+    },
+    "Switch to tab" : {
+
+    },
+    "System" : {
+
+    },
+    "Takes effect for new panes." : {
+
+    },
+    "Terminal" : {
+
+    },
+    "Terminal title" : {
+
+    },
+    "Text" : {
+
+    },
+    "Theme" : {
+
+    },
+    "Themes include separate light and dark palettes." : {
+
+    },
+    "Title" : {
+
+    },
+    "Underline" : {
+
+    },
+    "Updates" : {
+
+    },
+    "Use Option as Meta key" : {
+
+    },
+    "Uses %@ as login shell." : {
+
+    },
+    "Visual" : {
+
+    },
+    "When enabled, the terminal dynamically falls back to a Core Graphics renderer to conserve energy. Changes apply to open terminals." : {
+
+    },
+    "When the shell exits" : {
+
+    },
+    "Window and tabs" : {
+
+    },
+    "Xcode" : {
+
+    }
+  },
+  "version" : "1.0"
+}

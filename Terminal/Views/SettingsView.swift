@@ -269,7 +269,7 @@ private struct ThemeOption: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(theme.name)
+        .accessibilityLabel(Text(theme.name))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -329,7 +329,7 @@ private struct AppearanceOption: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(appearance.displayName)
+        .accessibilityLabel(Text(appearance.displayName))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
