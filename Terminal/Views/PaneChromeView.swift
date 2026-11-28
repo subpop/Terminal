@@ -20,6 +20,12 @@ struct PaneView: View {
     @Environment(WorkspaceStore.self) var store
     @Environment(TerminalSettings.self) private var settings
     @Environment(\.colorScheme) private var colorScheme
+    private var useMetalRenderer: Bool {
+        TerminalSettings.shouldUseMetal(
+            dynamicSwitchingEnabled: settings.dynamicMetalRendering,
+            onBatteryPower: PowerSourceMonitor.shared.isOnBatteryPower
+        )
+    }
 
     var pane: PaneModel? { store.panes[paneID] }
     var isFocused: Bool { store.focusedPaneID == paneID }
@@ -36,7 +42,8 @@ struct PaneView: View {
             LocalTerminalNSView(paneID: paneID,
                                 deleteSendsControlH: settings.deleteSendsControlH,
                                 optionAsMetaKey: settings.optionAsMetaKey,
-                                bell: settings.bell)
+                                bell: settings.bell,
+                                useMetalRenderer: useMetalRenderer)
                 .clipped()
                 .padding(4)
                 .background(Color(nsColor: colors.background))

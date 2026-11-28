@@ -22,6 +22,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
     let deleteSendsControlH: Bool
     let optionAsMetaKey: Bool
     let bell: TerminalBell
+    let useMetalRenderer: Bool
     @Environment(WorkspaceStore.self) var store
     @Environment(WorkspaceTabs.self) private var tabs
     @Environment(TerminalSettings.self) var settings
@@ -153,6 +154,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
             cached.processDelegate = context.coordinator
             context.coordinator.terminal = cached
             applyAppearance(to: cached, coordinator: context.coordinator)
+            applyMetalRenderer(to: cached)
             cached.registerForDraggedTypes([.fileURL])
             for gr in cached.gestureRecognizers {
                 if let click = gr as? NSClickGestureRecognizer {
@@ -187,7 +189,6 @@ struct LocalTerminalNSView: NSViewRepresentable {
         terminal.bidiHostPolicy = .respectTerminal
         applyAppearance(to: terminal, coordinator: context.coordinator)
         terminal.processDelegate = context.coordinator
-        try? terminal.setUseMetal(true)
 
         let resolved = settings.resolvedShell
         let shellNames: Set<String> = ["sh", "bash", "zsh", "fish", "ksh", "csh", "tcsh"]
@@ -232,12 +233,18 @@ struct LocalTerminalNSView: NSViewRepresentable {
         context.coordinator.tabs = tabs
         context.coordinator.settings = settings
         context.coordinator.terminal = nsView
+        applyMetalRenderer(to: nsView)
         if Self.cache[paneID] !== nsView {
             Self.cache[paneID] = nsView
         }
         nsView.processDelegate = context.coordinator
         // Apply cursor style live
         nsView.setCursorStyle(settings.swiftTermCursorStyle)
+    }
+
+    private func applyMetalRenderer(to terminal: LocalProcessTerminalView) {
+        guard terminal.isUsingMetalRenderer != useMetalRenderer else { return }
+        try? terminal.setUseMetal(useMetalRenderer)
     }
 
     static func dismantleNSView(_ nsView: LocalProcessTerminalView, coordinator: Coordinator) {

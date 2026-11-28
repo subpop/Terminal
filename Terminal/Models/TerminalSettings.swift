@@ -227,6 +227,9 @@ final class TerminalSettings {
     var enableShellIntegration: Bool {
         didSet { UserDefaults.standard.set(enableShellIntegration, forKey: Keys.enableShellIntegration) }
     }
+    var dynamicMetalRendering: Bool {
+        didSet { UserDefaults.standard.set(dynamicMetalRendering, forKey: Keys.dynamicMetalRendering) }
+    }
     private enum Keys {
         static let appearance = "appearance"
         static let selectedThemeID = "selectedThemeID"
@@ -251,6 +254,7 @@ final class TerminalSettings {
         static let bell = "bell"
         static let enableOsc8Hyperlinks = "enableOsc8Hyperlinks"
         static let enableShellIntegration = "enableShellIntegration"
+        static let dynamicMetalRendering = "dynamicMetalRendering"
     }
 
     init() {
@@ -313,6 +317,11 @@ final class TerminalSettings {
         bell = UserDefaults.standard.string(forKey: Keys.bell).flatMap(TerminalBell.init(rawValue:)) ?? .sound
         enableOsc8Hyperlinks = UserDefaults.standard.object(forKey: Keys.enableOsc8Hyperlinks) as? Bool ?? true
         enableShellIntegration = UserDefaults.standard.object(forKey: Keys.enableShellIntegration) as? Bool ?? true
+        dynamicMetalRendering = UserDefaults.standard.object(forKey: Keys.dynamicMetalRendering) as? Bool ?? false
+    }
+
+    static func shouldUseMetal(dynamicSwitchingEnabled: Bool, onBatteryPower: Bool) -> Bool {
+        !dynamicSwitchingEnabled || !onBatteryPower
     }
 
     static func defaultShell() -> String {

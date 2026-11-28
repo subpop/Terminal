@@ -424,6 +424,13 @@ private struct TerminalSettingsContent: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section("Rendering") {
+                Toggle("Automatically conserve energy on battery power", isOn: $s.dynamicMetalRendering)
+                Text("When enabled, the terminal dynamically falls back to a Core Graphics renderer to conserve energy. Changes apply to open terminals.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Shell integration") {
                 Toggle("Enable shell integration", isOn: $s.enableShellIntegration)
                 Text("Sets TERM_PROGRAM and TERMINAL_SHELL_INTEGRATION for new sessions. Source the bundled zsh/bash scripts in your dotfiles for prompt marking.")

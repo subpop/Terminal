@@ -52,6 +52,12 @@ struct WorkspaceStoreTests {
         #expect(light.background != dark.background)
     }
 
+    @Test func dynamicMetalRenderingFollowsPowerSourceWhenEnabled() {
+        #expect(TerminalSettings.shouldUseMetal(dynamicSwitchingEnabled: false, onBatteryPower: true))
+        #expect(TerminalSettings.shouldUseMetal(dynamicSwitchingEnabled: true, onBatteryPower: false))
+        #expect(!TerminalSettings.shouldUseMetal(dynamicSwitchingEnabled: true, onBatteryPower: true))
+    }
+
     @Test func titleAndSubtitleChoicesUseFocusedPaneInformation() {
         let directory = "/Users/link/My Projects"
         #expect(TitleLabelContent.terminalTitle.text(title: "vim", directory: directory) == "vim")
