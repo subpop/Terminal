@@ -132,6 +132,12 @@ struct WorkspaceTabBarView: View {
     }
 }
 
+#Preview {
+    WorkspaceTabBarView()
+        .environment(WorkspaceTabs())
+        .environment(TerminalSettings())
+}
+
 @MainActor
 enum WorkspaceTabActions {
     static func closeWorkspace(_ workspaceID: UUID, in tabs: WorkspaceTabs, settings: TerminalSettings) {

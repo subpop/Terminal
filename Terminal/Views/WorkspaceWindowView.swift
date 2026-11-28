@@ -139,6 +139,13 @@ struct WorkspaceWindowView: View {
     }
 }
 
+#Preview {
+    WorkspaceWindowView()
+        .environment(WorkspaceTabs())
+        .environment(TerminalSettings())
+        .frame(width: 800, height: 500)
+}
+
 private struct WorkspaceContentView: View {
     let store: WorkspaceStore
     @Environment(TerminalSettings.self) private var settings

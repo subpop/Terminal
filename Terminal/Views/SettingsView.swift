@@ -43,6 +43,11 @@ struct SettingsView: View {
     }
 }
 
+#Preview {
+    SettingsView(updater: SoftwareUpdater())
+        .environment(TerminalSettings())
+}
+
 private enum SettingsDestination: CaseIterable, Hashable, Identifiable {
     case general, shell, terminal
 

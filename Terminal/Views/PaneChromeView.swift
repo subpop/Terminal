@@ -59,6 +59,22 @@ struct PaneView: View {
     }
 }
 
+#Preview("Pane") {
+    PanePreview()
+}
+
+private struct PanePreview: View {
+    @State private var store = WorkspaceStore()
+
+    var body: some View {
+        PaneView(paneID: store.root.leafIDs[0])
+            .environment(store)
+            .environment(WorkspaceTabs())
+            .environment(TerminalSettings())
+            .frame(width: 800, height: 500)
+    }
+}
+
 struct PaneHeaderView: View {
     let paneID: UUID
     let title: String
@@ -114,4 +130,11 @@ struct PaneHeaderView: View {
         .background(Color(nsColor: colors.background))
         .accessibilityElement(children: .contain)
     }
+}
+
+#Preview("Pane Header") {
+    PaneHeaderView(paneID: UUID(), title: "Terminal")
+        .environment(WorkspaceStore())
+        .environment(TerminalSettings())
+        .frame(width: 600)
 }

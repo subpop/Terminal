@@ -63,6 +63,22 @@ struct SplitContainerView: View {
     }
 }
 
+#Preview {
+    SplitContainerPreview()
+}
+
+private struct SplitContainerPreview: View {
+    @State private var store = WorkspaceStore()
+
+    var body: some View {
+        SplitContainerView(node: store.root)
+            .environment(store)
+            .environment(WorkspaceTabs())
+            .environment(TerminalSettings())
+            .frame(width: 800, height: 500)
+    }
+}
+
 struct SplitLayout: Layout {
     var axis: SplitAxis
     var ratio: CGFloat
