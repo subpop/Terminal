@@ -161,20 +161,8 @@ final class TerminalSettings {
     var appearance: Appearance {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: Keys.appearance) }
     }
-    var primaryTint: SwiftUI.Color {
-        didSet { UserDefaults.standard.set(Theme.hex(primaryTint), forKey: Keys.primaryTint) }
-    }
-    var primaryTintSaturation: Double {
-        didSet { UserDefaults.standard.set(primaryTintSaturation, forKey: Keys.primaryTintSaturation) }
-    }
-    var secondaryTint: SwiftUI.Color {
-        didSet { UserDefaults.standard.set(Theme.hex(secondaryTint), forKey: Keys.secondaryTint) }
-    }
-    var backgroundIntensity: Double {
-        didSet { UserDefaults.standard.set(backgroundIntensity, forKey: Keys.backgroundIntensity) }
-    }
-    var tintsBackground: Bool {
-        didSet { UserDefaults.standard.set(tintsBackground, forKey: Keys.tintsBackground) }
+    var selectedThemeID: String {
+        didSet { UserDefaults.standard.set(selectedThemeID, forKey: Keys.selectedThemeID) }
     }
     var shellRunMode: ShellRunMode {
         didSet { UserDefaults.standard.set(shellRunMode.rawValue, forKey: Keys.shellRunMode) }
@@ -241,11 +229,7 @@ final class TerminalSettings {
     }
     private enum Keys {
         static let appearance = "appearance"
-        static let primaryTint = "primaryTint"
-        static let primaryTintSaturation = "primaryTintSaturation"
-        static let secondaryTint = "secondaryTint"
-        static let backgroundIntensity = "backgroundIntensity"
-        static let tintsBackground = "tintsBackground"
+        static let selectedThemeID = "selectedThemeID"
         static let shellRunMode = "shellRunMode"
         static let customCommand = "customCommand"
         static let shellExitAction = "shellExitAction"
@@ -275,14 +259,9 @@ final class TerminalSettings {
         } else {
             appearance = .system
         }
-        primaryTint = Theme.color(hex: UserDefaults.standard.string(forKey: Keys.primaryTint),
-                                  default: Theme.defaultPrimaryTint)
-        primaryTintSaturation = UserDefaults.standard.object(forKey: Keys.primaryTintSaturation) as? Double ?? 1
-        secondaryTint = Theme.color(hex: UserDefaults.standard.string(forKey: Keys.secondaryTint),
-                                    default: Theme.defaultSecondaryTint)
-        backgroundIntensity = UserDefaults.standard.object(forKey: Keys.backgroundIntensity) as? Double
-            ?? Theme.defaultBackgroundIntensity
-        tintsBackground = UserDefaults.standard.bool(forKey: Keys.tintsBackground)
+        let savedThemeID = UserDefaults.standard.string(forKey: Keys.selectedThemeID) ?? "system"
+        selectedThemeID = Theme.builtIns.contains(where: { $0.id == savedThemeID })
+            ? savedThemeID : "system"
         if let raw = UserDefaults.standard.string(forKey: Keys.shellRunMode), let v = ShellRunMode(rawValue: raw) {
             shellRunMode = v
         } else {
@@ -371,6 +350,10 @@ final class TerminalSettings {
             return font
         }
         return NSFont.monospacedSystemFont(ofSize: CGFloat(fontSize), weight: .regular)
+    }
+
+    var selectedTheme: Theme.Definition {
+        Theme.builtIns.first(where: { $0.id == selectedThemeID }) ?? Theme.builtIns[0]
     }
 
     var defaultWindowSize: CGSize {

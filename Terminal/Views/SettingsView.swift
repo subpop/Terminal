@@ -121,7 +121,7 @@ private struct GeneralContent: View {
     var body: some View {
         @Bindable var s = settings
         Form {
-            Section("Theme") {
+            Section {
                 HStack(spacing: 12) {
                     Spacer()
                     ForEach(Appearance.allCases) { appearance in
@@ -133,23 +133,28 @@ private struct GeneralContent: View {
                     Spacer()
                 }
                 .padding(.vertical, 4)
+            } header: {
+                Text("Appearance")
+            } footer: {
+                Text("Choose whether Terminal follows the system appearance or stays light or dark.")
             }
 
             Section {
-                TintControl(title: "Foreground", value: $s.primaryTintSaturation, tint: $s.primaryTint,
-                            options: Theme.tintOptions)
-                Toggle("Tint background", isOn: $s.tintsBackground)
-                if settings.tintsBackground {
-                    TintControl(title: "Background", value: $s.backgroundIntensity, tint: $s.secondaryTint,
-                                options: Theme.backgroundTintOptions)
-                }
-
                 HStack(spacing: 12) {
-                    TerminalPalettePreview(isDark: false)
-                    TerminalPalettePreview(isDark: true)
+                    Spacer()
+                    ForEach(Theme.builtIns) { theme in
+                        ThemeOption(theme: theme,
+                                    isSelected: theme.id == settings.selectedThemeID) {
+                            settings.selectedThemeID = theme.id
+                        }
+                    }
+                    Spacer()
                 }
+                .padding(.vertical, 4)
+            } header: {
+                Text("Theme")
             } footer: {
-                Text("Uses the system window background unless tinting is enabled. Programs using true color retain their colors.")
+                Text("Themes include separate light and dark palettes.")
             }
 
             Section("Text") {
@@ -241,125 +246,59 @@ private struct GeneralContent: View {
     }
 }
 
-private struct TerminalPalettePreview: View {
-    let isDark: Bool
-    @Environment(TerminalSettings.self) private var settings
+private struct ThemeOption: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let theme: Theme.Definition
+    let isSelected: Bool
+    let action: () -> Void
 
     var body: some View {
-        let colors = Theme.colors(for: isDark ? .dark : .light,
-                                   primaryTint: settings.primaryTint, secondaryTint: settings.secondaryTint,
-                                   primarySaturation: settings.primaryTintSaturation,
-                                   backgroundIntensity: settings.backgroundIntensity,
-                                   tintsBackground: settings.tintsBackground)
+        Button(action: action) {
+            ThemePaletteThumbnail(theme: theme, isDark: colorScheme == .dark)
+                .frame(width: 132, height: 66)
+                .clipShape(.rect(cornerRadius: 5))
+                .padding(2)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 7)
+                        .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 3)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(theme.name)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
 
-        VStack(alignment: .leading, spacing: 8) {
+private struct ThemePaletteThumbnail: View {
+    let theme: Theme.Definition
+    let isDark: Bool
+
+    var body: some View {
+        let colors = Theme.colors(for: isDark ? .dark : .light, theme: theme)
+        VStack(spacing: 6) {
             HStack {
-                Text(isDark ? "Dark" : "Light")
+                Text(theme.name)
+                    .font(.caption)
+                    .monospaced()
+                    .foregroundStyle(Color(nsColor: colors.foreground))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Spacer()
-                Text("~ %")
-                Text("▌")
-                    .foregroundStyle(Color(nsColor: colors.caret))
             }
-            .font(.system(.caption, design: .monospaced))
-
             ForEach(0..<2, id: \.self) { row in
-                HStack(spacing: 6) {
+                HStack(spacing: 5) {
                     ForEach(0..<8, id: \.self) { column in
                         Circle()
                             .fill(Color(nsColor: colors.ansi[row * 8 + column]))
-                            .frame(width: 14, height: 14)
+                            .frame(width: 10, height: 10)
                     }
                 }
-                .accessibilityHidden(true)
-            }
-
-            Text("Selected text")
-                .font(.system(.caption, design: .monospaced))
-                .padding(.horizontal, 3)
-                .background(Color(nsColor: colors.selectionBackground))
-        }
-        .foregroundStyle(Color(nsColor: colors.foreground))
-        .frame(maxWidth: .infinity, minHeight: 100, alignment: .topLeading)
-        .padding(8)
-        .background(Color(nsColor: colors.background), in: .rect(cornerRadius: 6))
-    }
-}
-
-private struct TintControl: View {
-    let title: LocalizedStringKey
-    @Binding var value: Double
-    @Binding var tint: Color
-    let options: [Color]
-    @State private var showingOptions = false
-
-    var body: some View {
-        HStack {
-            Text(title)
-            Slider(value: $value, in: 0...1)
-                .tint(tint)
-                .accessibilityLabel(Text(title))
-            Button {
-                showingOptions = true
-            } label: {
-                Capsule()
-                    .fill(tint)
-                    .frame(width: 44, height: 24)
-                    .padding(4)
-                    .background(showingOptions ? Color.accentColor.opacity(0.2) : Color.primary.opacity(0.08), in: .capsule)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(title))
-            .accessibilityHint("Choose a tint color")
-            .help("Choose tint color")
-            .popover(isPresented: $showingOptions) {
-                TintSwatchGrid(title: title, selected: tint, options: options) { choice in
-                    tint = choice
-                    showingOptions = false
-                }
             }
         }
-    }
-}
-
-private struct TintSwatchGrid: View {
-    let title: LocalizedStringKey
-    let selected: Color
-    let options: [Color]
-    let choose: (Color) -> Void
-
-    private let columns = Array(repeating: GridItem(.fixed(40)), count: 6)
-    private let names: [LocalizedStringKey] = [
-        "Salmon", "Gold", "Green", "Teal", "Blue", "Violet"
-    ]
-
-    var body: some View {
-        let selectedHex = Theme.hex(selected)
-        VStack(spacing: 12) {
-            Text(title).bold()
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(options.indices, id: \.self) { index in
-                    let color = options[index]
-                    let isSelected = Theme.hex(color) == selectedHex
-                    Button {
-                        choose(color)
-                    } label: {
-                        Circle()
-                            .fill(color)
-                            .frame(width: 32, height: 32)
-                            .padding(4)
-                            .overlay {
-                                Circle()
-                                    .strokeBorder(isSelected ? Color.primary : .clear, lineWidth: 2)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(names[index]))
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    .help(Text(names[index]))
-                }
-            }
-        }
-        .padding()
+        .padding(5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(nsColor: colors.background))
+        .accessibilityHidden(true)
     }
 }
 
@@ -424,10 +363,7 @@ private struct MiniTerminalPreview: View {
 
     var body: some View {
         let colors = Theme.colors(for: isDark ? .dark : .light,
-                                   primaryTint: settings.primaryTint, secondaryTint: settings.secondaryTint,
-                                   primarySaturation: settings.primaryTintSaturation,
-                                   backgroundIntensity: settings.backgroundIntensity,
-                                   tintsBackground: settings.tintsBackground)
+                                   theme: settings.selectedTheme)
 
         VStack(spacing: 0) {
             HStack(spacing: 3) {

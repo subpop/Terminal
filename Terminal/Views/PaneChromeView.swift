@@ -27,6 +27,8 @@ struct PaneView: View {
     private var isSplit: Bool { store.root.leafCount > 1 }
 
     var body: some View {
+        let colors = Theme.colors(for: settings.appearance, theme: settings.selectedTheme,
+                                  systemIsDark: colorScheme == .dark)
         VStack(spacing: 0) {
             if isSplit {
                 PaneHeaderView(paneID: paneID, title: pane?.title ?? "Terminal")
@@ -37,19 +39,14 @@ struct PaneView: View {
                                 bell: settings.bell)
                 .clipped()
                 .padding(4)
-                .background(Color(nsColor: Theme.colors(for: settings.appearance,
-                     primaryTint: settings.primaryTint, secondaryTint: settings.secondaryTint,
-                     primarySaturation: settings.primaryTintSaturation,
-                     backgroundIntensity: settings.backgroundIntensity,
-                     tintsBackground: settings.tintsBackground,
-                     systemIsDark: colorScheme == .dark).background))
+                .background(Color(nsColor: colors.background))
         }
         .background(.background)
         .clipShape(.rect(cornerRadius: isSplit ? 10 : 0))
         .overlay {
             if isSplit {
                 RoundedRectangle(cornerRadius: 10)
-                    .stroke(isFocused ? settings.primaryTint.opacity(0.7) : Color.primary.opacity(0.08), lineWidth: isFocused ? 1.5 : 1)
+                    .stroke(isFocused ? Color.accentColor.opacity(0.7) : Color.primary.opacity(0.08), lineWidth: isFocused ? 1.5 : 1)
             }
         }
         .overlay {
@@ -70,11 +67,7 @@ struct PaneHeaderView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private var colors: Theme.Colors {
-        Theme.colors(for: settings.appearance, primaryTint: settings.primaryTint,
-                     secondaryTint: settings.secondaryTint,
-                     primarySaturation: settings.primaryTintSaturation,
-                     backgroundIntensity: settings.backgroundIntensity,
-                     tintsBackground: settings.tintsBackground,
+        Theme.colors(for: settings.appearance, theme: settings.selectedTheme,
                      systemIsDark: colorScheme == .dark)
     }
 

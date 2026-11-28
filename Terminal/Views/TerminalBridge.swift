@@ -261,11 +261,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
     }
 
     private func applyAppearance(to view: LocalProcessTerminalView, coordinator: Coordinator) {
-        let colors = Theme.colors(for: settings.appearance, primaryTint: settings.primaryTint,
-                                   secondaryTint: settings.secondaryTint,
-                                   primarySaturation: settings.primaryTintSaturation,
-                                   backgroundIntensity: settings.backgroundIntensity,
-                                   tintsBackground: settings.tintsBackground,
+        let colors = Theme.colors(for: settings.appearance, theme: settings.selectedTheme,
                                    systemIsDark: colorScheme == .dark)
         view.nativeForegroundColor = colors.foreground
         view.nativeBackgroundColor = colors.background

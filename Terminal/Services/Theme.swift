@@ -14,32 +14,24 @@
 
 
 import AppKit
-import SwiftUI
+import Foundation
 import SwiftTerm
 
 enum Theme {
-    static let defaultBackgroundIntensity = 0.4
-    // Xcode Dark and Light ANSI colors from Tecolot's Xcode profiles.
-    private static let darkANSI: [UInt32] = [
-        0x414453, 0xFF8170, 0x78C2B3, 0xD9C97C, 0x4EB0CC, 0xFF7AB2, 0xB281EB, 0xDFDFE0,
-        0x7F8C98, 0xFF8170, 0xACF2E4, 0xFFA14F, 0x6BDFFF, 0xFF7AB2, 0xDABAFF, 0xDFDFE0
-    ]
-    private static let lightANSI: [UInt32] = [
-        0xB4D8FD, 0xD12F1B, 0x3E8087, 0x78492A, 0x0F68A0, 0xAD3DA4, 0x804FB8, 0x262626,
-        0x8A99A6, 0xD12F1B, 0x23575C, 0x78492A, 0x0B4F79, 0xAD3DA4, 0x4B21B0, 0x262626
-    ]
-    static let defaultPrimaryTint = SwiftUI.Color(.sRGB, red: 52.0 / 255, green: 120.0 / 255,
-                                                  blue: 246.0 / 255, opacity: 1)
-    static let tintOptions: [SwiftUI.Color] = [
-        "FF6B5B", "F5B82E", "34C759", "18B7A0", "3478F6", "AF52DE"
-    ].map { color(hex: $0, default: defaultPrimaryTint) }
-    static let backgroundTintOptions = tintOptions.map { tint -> SwiftUI.Color in
-        let rgb = NSColor(tint).usingColorSpace(.deviceRGB) ?? .systemTeal
-        return SwiftUI.Color(nsColor: NSColor(calibratedHue: rgb.hueComponent,
-                                              saturation: rgb.saturationComponent * 0.55,
-                                              brightness: rgb.brightnessComponent * 0.65, alpha: 1))
+    struct Palette {
+        let foreground: String
+        let background: String
+        let cursor: String
+        let selection: String
+        let ansi: [String]
     }
-    static let defaultSecondaryTint = Color.secondary
+
+    struct Definition: Identifiable {
+        let id: String
+        let name: String
+        let light: Palette
+        let dark: Palette
+    }
 
     struct Colors {
         let foreground: NSColor
@@ -49,82 +41,62 @@ enum Theme {
         let ansi: [NSColor]
     }
 
-    static func colors(for appearance: Appearance, primaryTint: SwiftUI.Color = defaultPrimaryTint,
-                       secondaryTint: SwiftUI.Color = defaultSecondaryTint,
-                       primarySaturation: Double = 1,
-                       backgroundIntensity: Double = defaultBackgroundIntensity,
-                       tintsBackground: Bool = false,
+    private static let systemLight = Palette(
+        foreground: "1D1D1F", background: "FFFFFF", cursor: "0066CC", selection: "A9CEFF",
+        ansi: ["1D1D1F", "B42318", "18794E", "855D00", "0066CC", "8E4A9E", "007C83", "F2F2F7",
+               "6E6E73", "D12F26", "18794E", "855D00", "005EB8", "8E4A9E", "007A80", "FFFFFF"]
+    )
+    private static let systemDark = Palette(
+        foreground: "F5F5F7", background: "1C1C1E", cursor: "64A8FF", selection: "315B8F",
+        ansi: ["6E6E73", "FF6961", "30D158", "FFD60A", "64A8FF", "BF7AF0", "5AC8FA", "F5F5F7",
+               "98989D", "FF8177", "54DA76", "FFE14D", "80B9FF", "D09BFA", "78D5FF", "FFFFFF"]
+    )
+    private static let graphiteLight = Palette(
+        foreground: "252525", background: "F7F7F7", cursor: "3F617D", selection: "BBCAD6",
+        ansi: ["252525", "9E3B36", "42745A", "80632E", "3F617D", "765477", "397476", "E8E8E8",
+               "707070", "B64E48", "42745A", "80632E", "3F617D", "765477", "397476", "FFFFFF"]
+    )
+    private static let graphiteDark = Palette(
+        foreground: "E6E6E6", background: "242629", cursor: "88A9C2", selection: "42515E",
+        ansi: ["73777C", "D47C76", "83AD91", "C4A96B", "88A9C2", "B18DB2", "79AEB0", "D5D5D5",
+               "92969B", "E09089", "96BDA3", "D2B77B", "9DB9CE", "C19DC3", "8ABFC1", "FFFFFF"]
+    )
+    private static let xcodeLight = Palette(
+        foreground: "262626", background: "FFFFFF", cursor: "0F68A0", selection: "9CC7F2",
+        ansi: ["B4D8FD", "D12F1B", "3E8087", "78492A", "0F68A0", "AD3DA4", "804FB8", "262626",
+               "8A99A6", "D12F1B", "23575C", "78492A", "0B4F79", "AD3DA4", "4B21B0", "262626"]
+    )
+    private static let xcodeDark = Palette(
+        foreground: "DFDFE0", background: "202127", cursor: "6BDFFF", selection: "315372",
+        ansi: ["414453", "FF8170", "78C2B3", "D9C97C", "4EB0CC", "FF7AB2", "B281EB", "DFDFE0",
+               "7F8C98", "FF8170", "ACF2E4", "FFA14F", "6BDFFF", "FF7AB2", "DABAFF", "DFDFE0"]
+    )
+
+    static let builtIns: [Definition] = [
+        Definition(id: "system", name: "System", light: systemLight, dark: systemDark),
+        Definition(id: "graphite", name: "Graphite", light: graphiteLight, dark: graphiteDark),
+        Definition(id: "xcode", name: "Xcode", light: xcodeLight, dark: xcodeDark)
+    ]
+
+    static func colors(for appearance: Appearance, theme: Definition,
                        systemIsDark: Bool? = nil) -> Colors {
         let isDark: Bool
-        if let s = systemIsDark { isDark = s }
-        else { isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua }
-        let useDark: Bool
         switch appearance {
-        case .system: useDark = isDark
-        case .light: useDark = false
-        case .dark: useDark = true
+        case .system:
+            isDark = systemIsDark
+                ?? (NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
+        case .light:
+            isDark = false
+        case .dark:
+            isDark = true
         }
-
-        let primary = saturated(primaryTint, by: primarySaturation)
-        let secondary = NSColor(secondaryTint).usingColorSpace(.deviceRGB) ?? .systemTeal
-        let base = useDark ? NSColor.black : .white
-        let textBase = useDark ? NSColor.white : .black
-        var backgroundStrength = CGFloat(min(1, max(0, backgroundIntensity))) * (useDark ? 0.48 : 0.20)
-        let background: NSColor
-        if tintsBackground {
-            var tinted = base.blended(withFraction: backgroundStrength, of: secondary) ?? base
-            while contrast(textBase, against: tinted) < 7 && backgroundStrength > 0 {
-                backgroundStrength *= 0.9
-                tinted = base.blended(withFraction: backgroundStrength, of: secondary) ?? base
-            }
-            background = tinted
-        } else {
-            let systemAppearance = NSAppearance(named: useDark ? .darkAqua : .aqua) ?? NSApp.effectiveAppearance
-            var resolved = NSColor.windowBackgroundColor
-            systemAppearance.performAsCurrentDrawingAppearance {
-                resolved = NSColor.windowBackgroundColor.usingColorSpace(.deviceRGB) ?? .windowBackgroundColor
-            }
-            background = resolved
-        }
-        let secondaryText = textBase.blended(withFraction: 0.04, of: secondary) ?? textBase
-        let foreground = secondaryText.blended(withFraction: 0.02, of: primary) ?? secondaryText
-        let caret = contrast(primary, against: background) >= 4.5 ? primary : foreground
-
-        func readable(_ color: NSColor) -> NSColor {
-            var result = color
-            for _ in 0..<40 where contrast(result, against: background) < 4.5 {
-                result = result.blended(withFraction: 0.12, of: textBase) ?? result
-            }
-            return result
-        }
-
-        let ansi = (useDark ? darkANSI : lightANSI).enumerated().map { index, hex -> NSColor in
-            let anchor = NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
-                                 green: CGFloat((hex >> 8) & 0xFF) / 255,
-                                 blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-            if [0, 7, 8, 15].contains(index) { return anchor }
-
-            // Shift hues without blending away the Xcode palette's brightness and saturation.
-            let warm = [1, 2, 3, 9, 10, 11].contains(index)
-            let amount = (warm ? 0.15 : 0.4) * primary.saturationComponent
-            if amount == 0 { return anchor }
-            let hue = anchor.hueComponent
-            let delta = (primary.hueComponent - hue + 1.5).truncatingRemainder(dividingBy: 1) - 0.5
-            let shifted = NSColor(calibratedHue: (hue + delta * amount + 1).truncatingRemainder(dividingBy: 1),
-                                  saturation: anchor.saturationComponent,
-                                  brightness: anchor.brightnessComponent, alpha: 1)
-            return readable(shifted)
-        }
-
-        return Colors(foreground: foreground, background: background, caret: caret,
-                      selectionBackground: primary.withAlphaComponent(useDark ? 0.48 : 0.32), ansi: ansi)
-    }
-
-    static func saturated(_ tint: SwiftUI.Color, by amount: Double) -> NSColor {
-        let rgb = NSColor(tint).usingColorSpace(.deviceRGB) ?? .systemBlue
-        return NSColor(calibratedHue: rgb.hueComponent,
-                       saturation: rgb.saturationComponent * CGFloat(min(1, max(0, amount))),
-                       brightness: rgb.brightnessComponent, alpha: 1)
+        let palette = isDark ? theme.dark : theme.light
+        let ansi = palette.ansi.map(color(hex:))
+        return Colors(foreground: color(hex: palette.foreground),
+                      background: color(hex: palette.background),
+                      caret: color(hex: palette.cursor),
+                      selectionBackground: color(hex: palette.selection).withAlphaComponent(isDark ? 0.48 : 0.32),
+                      ansi: ansi)
     }
 
     static func terminalColors(_ ansi: [NSColor]) -> [SwiftTerm.Color] {
@@ -136,21 +108,14 @@ enum Theme {
         }
     }
 
-    static func hex(_ tint: SwiftUI.Color) -> String {
-        let rgb = NSColor(tint).usingColorSpace(.deviceRGB) ?? .systemBlue
+    static func hex(_ color: NSColor) -> String {
+        let rgb = color.usingColorSpace(.deviceRGB) ?? color
         func channel(_ value: CGFloat) -> Int { min(255, max(0, Int((value * 255).rounded()))) }
         let value = (channel(rgb.redComponent) << 16)
             | (channel(rgb.greenComponent) << 8)
             | channel(rgb.blueComponent)
         let digits = String(value, radix: 16, uppercase: true)
         return String(repeating: "0", count: 6 - digits.count) + digits
-    }
-
-    static func color(hex: String?, default fallback: SwiftUI.Color) -> SwiftUI.Color {
-        guard let hex, hex.count == 6, let value = UInt32(hex, radix: 16) else { return fallback }
-        return SwiftUI.Color(.sRGB, red: Double((value >> 16) & 0xFF) / 255,
-                             green: Double((value >> 8) & 0xFF) / 255,
-                             blue: Double(value & 0xFF) / 255, opacity: 1)
     }
 
     static func contrast(_ first: NSColor, against second: NSColor) -> CGFloat {
@@ -166,4 +131,12 @@ enum Theme {
         let b = luminance(second)
         return (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
+
+    private static func color(hex: String) -> NSColor {
+        let value = UInt32(hex, radix: 16) ?? 0
+        return NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255,
+                       green: CGFloat((value >> 8) & 0xFF) / 255,
+                       blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+    }
+
 }
