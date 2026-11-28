@@ -1,5 +1,12 @@
 ## Unreleased
 
+## 1.2 (3) (2026-11-27)
+
+- 🗂️ Drag files from Finder into a terminal to insert shell-escaped paths.
+- 🎨 Choose from System, Graphite, and Xcode themes, each with light and dark palettes.
+- 🔋 Automatically switch to energy-saving rendering on battery power.
+- 🪟 Open a new Terminal window from the Dock menu.
+
 ## 1.1 (2) (2026-11-20)
 
 - 🗂️ Add a custom tab bar with drag-to-reorder and ⌘1–⌘9 tab shortcuts.
