@@ -1,4 +1,8 @@
-## Unreleased
+## 1.3 (4)
+
+- 🐛 Remove duplicate Window menu item for Settings
+- ⌨️ Add keyboard shortcut for Expand Pane
+- 📦 Update SwiftTerm to 1.99.5
 
 ## 1.2 (3) (2026-11-27)
 
