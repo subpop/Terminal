@@ -49,6 +49,7 @@ struct TerminalApp: App {
         }
         .defaultSize(width: 700, height: 440)
         .windowResizability(.contentMinSize)
+        .commandsRemoved()
     }
 
     private func updateDockIcon(for appearance: Appearance) {
