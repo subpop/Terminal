@@ -70,20 +70,20 @@ xcodebuild test -project Terminal.xcodeproj -scheme Terminal
 
 PTY read throughput measured with [vtebench](https://github.com/alacritty/vtebench) (`cargo run --release -- --dat results.dat`, 10s per benchmark, default 1 MiB sample). Values are median time per sample in milliseconds — lower is better.
 
-| Benchmark | Terminal | Apple Terminal | Ghostty |
-|---|---:|---:|---:|
-| dense_cells | 6.0 ms | 27.0 ms | 6.0 ms |
-| medium_cells | 5.0 ms | 50.0 ms | 4.0 ms |
-| scrolling | 11.0 ms | 211.0 ms | 17.0 ms |
-| scrolling_bottom_region | 13.0 ms | 177.5 ms | 14.0 ms |
-| scrolling_bottom_small_region | 13.0 ms | 810.0 ms | 14.0 ms |
-| scrolling_fullscreen | 15.0 ms | 999.0 ms | 21.0 ms |
-| scrolling_top_region | 15.0 ms | 891.5 ms | 14.0 ms |
-| scrolling_top_small_region | 13.0 ms | 328.0 ms | 14.0 ms |
-| sync_medium_cells | 6.0 ms | 7395.5 ms | 5.0 ms |
-| unicode | 4.0 ms | 82.0 ms | 2.0 ms |
+| Benchmark | Terminal | Apple Terminal | Ghostty | Alacritty | Hyper | iTerm2 | kitty | Tabby |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| dense_cells | 5.0 ms | 27.0 ms | 6.0 ms | 5.0 ms | 18.0 ms | 170.0 ms | 8.0 ms | 65.0 ms |
+| medium_cells | 5.0 ms | 48.0 ms | 4.0 ms | 7.0 ms | 23.0 ms | 436.0 ms | 8.0 ms | 77.0 ms |
+| scrolling | 11.0 ms | 211.0 ms | 17.0 ms | 14.0 ms | 29.0 ms | 29.0 ms | 46.0 ms | 113.0 ms |
+| scrolling_bottom_region | 13.0 ms | 177.0 ms | 14.0 ms | 10.0 ms | 27.0 ms | 756.0 ms | 25.0 ms | 112.5 ms |
+| scrolling_bottom_small_region | 13.0 ms | 175.0 ms | 14.0 ms | 9.0 ms | 27.0 ms | 747.5 ms | 25.0 ms | 114.0 ms |
+| scrolling_fullscreen | 13.0 ms | 217.0 ms | 21.0 ms | 19.0 ms | 34.0 ms | 51.0 ms | 103.0 ms | 152.0 ms |
+| scrolling_top_region | 14.0 ms | 16383.0 ms | 14.0 ms | 27.0 ms | 26.0 ms | 3821.0 ms | 24.5 ms | 112.0 ms |
+| scrolling_top_small_region | 13.0 ms | 175.0 ms | 14.0 ms | 10.0 ms | 27.0 ms | 753.0 ms | 25.0 ms | 114.0 ms |
+| sync_medium_cells | 5.0 ms | 53.0 ms | 5.0 ms | 10.0 ms | 18.0 ms | 407.0 ms | 11.0 ms | 81.0 ms |
+| unicode | 3.0 ms | 36.0 ms | 2.0 ms | 6.0 ms | 20.0 ms | 142.0 ms | 6.0 ms | 79.0 ms |
 
-Source files generated 2026-11-20, medians over 352–3628 samples per benchmark; Apple Terminal produced fewer samples on slow benchmarks due to the 10s timeout). vtebench stresses only PTY read speed and does not measure frame rate or input latency — see its [disclaimer](https://github.com/alacritty/vtebench#disclaimer).
+Collected medians use the available numeric samples (underscores are missing results); sample counts range from 1 to 2425. Apple Terminal's `scrolling_top_region` result (16383.0 ms) is based on a single sample and is not a reliable estimate. vtebench stresses only PTY read speed and does not measure frame rate or input latency — see its [disclaimer](https://github.com/alacritty/vtebench#disclaimer).
 
 ## License
 
