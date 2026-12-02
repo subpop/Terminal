@@ -137,6 +137,7 @@ struct WorkspaceCommands: Commands {
                 guard let s = store, let fid = s.focusedPaneID else { return }
                 s.toggleMaximizedPane(fid)
             }
+            .keyboardShortcut(.return, modifiers: [.command, .shift])
             .disabled(store?.focusedPaneID == nil || (store?.root.leafCount ?? 0) <= 1)
 
             Button("Close Pane") {
