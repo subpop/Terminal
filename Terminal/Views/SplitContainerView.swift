@@ -27,6 +27,7 @@ struct SplitContainerView: View {
             switch node {
             case .leaf(let id):
                 PaneView(paneID: id)
+                    .id(id)
 
             case .split(let nid, let axis, let ratio, let first, let second):
                 let displayRatio = transientRatio ?? ratio
