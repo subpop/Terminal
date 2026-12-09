@@ -1,3 +1,9 @@
+## 1.4 (5)
+
+- 🪟 Fixed a bug where panes were not correctly tracked across rearrangement.
+- 🐛 Fixed a bug that prevented exited shells from cleaning up correctly.
+- ⚡️ Added a setting to automatically manage using hardware accelerated rendering, as well as an option to enable or disable it entirely.
+
 ## 1.3 (4)
 
 - 🐛 Remove duplicate Window menu item for Settings
