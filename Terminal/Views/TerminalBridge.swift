@@ -118,7 +118,9 @@ struct LocalTerminalNSView: NSViewRepresentable {
 
     static func terminateSessions(_ paneIDs: [UUID]) {
         for paneID in paneIDs {
-            cache.removeValue(forKey: paneID)?.terminate()
+            guard let terminal = cache.removeValue(forKey: paneID) else { continue }
+            terminal.terminate()
+            (terminal as? ConfirmingTerminalView)?.retainedProcessCoordinator = nil
         }
     }
 
@@ -151,6 +153,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> LocalProcessTerminalView {
         if let cached = Self.cache[paneID] {
+            (cached as? ConfirmingTerminalView)?.retainedProcessCoordinator = context.coordinator
             cached.processDelegate = context.coordinator
             context.coordinator.terminal = cached
             applyAppearance(to: cached, coordinator: context.coordinator)
@@ -189,6 +192,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
         terminal.bidiHostPolicy = .respectTerminal
         applyAppearance(to: terminal, coordinator: context.coordinator)
         terminal.processDelegate = context.coordinator
+        terminal.retainedProcessCoordinator = context.coordinator
 
         let resolved = settings.resolvedShell
         let shellNames: Set<String> = ["sh", "bash", "zsh", "fish", "ksh", "csh", "tcsh"]
@@ -238,6 +242,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
             Self.cache[paneID] = nsView
         }
         nsView.processDelegate = context.coordinator
+        (nsView as? ConfirmingTerminalView)?.retainedProcessCoordinator = context.coordinator
         // Apply cursor style live
         nsView.setCursorStyle(settings.swiftTermCursorStyle)
     }
@@ -252,8 +257,8 @@ struct LocalTerminalNSView: NSViewRepresentable {
         if coordinator.store.panes[coordinator.paneID] == nil &&
             !WorkspaceRegistry.shared.containsPane(coordinator.paneID) {
             Self.teardownMetalThenTerminate(nsView, paneID: coordinator.paneID)
+            coordinator.terminal = nil
         }
-        coordinator.terminal = nil
     }
 
     private static func teardownMetalThenTerminate(_ view: LocalProcessTerminalView, paneID: UUID) {
@@ -262,10 +267,12 @@ struct LocalTerminalNSView: NSViewRepresentable {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(50))
                 Self.cache.removeValue(forKey: paneID)
+                (view as? ConfirmingTerminalView)?.retainedProcessCoordinator = nil
             }
         } else {
             view.terminate()
             Self.cache.removeValue(forKey: paneID)
+            (view as? ConfirmingTerminalView)?.retainedProcessCoordinator = nil
         }
     }
 
@@ -361,6 +368,7 @@ struct LocalTerminalNSView: NSViewRepresentable {
 
 final class ConfirmingTerminalView: LocalProcessTerminalView {
     var shellExecutable: String?
+    var retainedProcessCoordinator: LocalTerminalNSView.Coordinator?
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
         acceptsFileURLs(sender) ? .copy : []
