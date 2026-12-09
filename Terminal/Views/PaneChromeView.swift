@@ -20,9 +20,9 @@ struct PaneView: View {
     @Environment(WorkspaceStore.self) var store
     @Environment(TerminalSettings.self) private var settings
     @Environment(\.colorScheme) private var colorScheme
-    private var useMetalRenderer: Bool {
-        TerminalSettings.shouldUseMetal(
-            dynamicSwitchingEnabled: settings.dynamicMetalRendering,
+    private var usesHardwareAcceleration: Bool {
+        TerminalSettings.usesHardwareAcceleration(
+            mode: settings.renderingMode,
             onBatteryPower: PowerSourceMonitor.shared.isOnBatteryPower
         )
     }
@@ -43,7 +43,7 @@ struct PaneView: View {
                                 deleteSendsControlH: settings.deleteSendsControlH,
                                 optionAsMetaKey: settings.optionAsMetaKey,
                                 bell: settings.bell,
-                                useMetalRenderer: useMetalRenderer)
+                                useMetalRenderer: usesHardwareAcceleration)
                 .clipped()
                 .padding(4)
                 .background(Color(nsColor: colors.background))

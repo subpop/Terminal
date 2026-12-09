@@ -58,6 +58,19 @@ enum ShellExitAction: String, CaseIterable, Identifiable {
     }
 }
 
+enum TerminalRenderingMode: String, CaseIterable, Identifiable {
+    case automatic, always, never
+
+    var id: String { rawValue }
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .automatic: "Automatic"
+        case .always: "Always"
+        case .never: "Never"
+        }
+    }
+}
+
 enum AskBeforeClosingMode {
     static func migrate(from raw: String?) -> Bool {
         switch raw {
@@ -227,8 +240,8 @@ final class TerminalSettings {
     var enableShellIntegration: Bool {
         didSet { UserDefaults.standard.set(enableShellIntegration, forKey: Keys.enableShellIntegration) }
     }
-    var dynamicMetalRendering: Bool {
-        didSet { UserDefaults.standard.set(dynamicMetalRendering, forKey: Keys.dynamicMetalRendering) }
+    var renderingMode: TerminalRenderingMode {
+        didSet { UserDefaults.standard.set(renderingMode.rawValue, forKey: Keys.renderingMode) }
     }
     private enum Keys {
         static let appearance = "appearance"
@@ -254,7 +267,8 @@ final class TerminalSettings {
         static let bell = "bell"
         static let enableOsc8Hyperlinks = "enableOsc8Hyperlinks"
         static let enableShellIntegration = "enableShellIntegration"
-        static let dynamicMetalRendering = "dynamicMetalRendering"
+        static let renderingMode = "renderingMode"
+        static let legacyDynamicMetalRendering = "dynamicMetalRendering"
     }
 
     init() {
@@ -317,11 +331,22 @@ final class TerminalSettings {
         bell = UserDefaults.standard.string(forKey: Keys.bell).flatMap(TerminalBell.init(rawValue:)) ?? .sound
         enableOsc8Hyperlinks = UserDefaults.standard.object(forKey: Keys.enableOsc8Hyperlinks) as? Bool ?? true
         enableShellIntegration = UserDefaults.standard.object(forKey: Keys.enableShellIntegration) as? Bool ?? true
-        dynamicMetalRendering = UserDefaults.standard.object(forKey: Keys.dynamicMetalRendering) as? Bool ?? false
+        if let raw = UserDefaults.standard.string(forKey: Keys.renderingMode),
+           let savedMode = TerminalRenderingMode(rawValue: raw) {
+            renderingMode = savedMode
+        } else if let legacyDynamicRendering = UserDefaults.standard.object(forKey: Keys.legacyDynamicMetalRendering) as? Bool {
+            renderingMode = legacyDynamicRendering ? .automatic : .always
+        } else {
+            renderingMode = .automatic
+        }
     }
 
-    static func shouldUseMetal(dynamicSwitchingEnabled: Bool, onBatteryPower: Bool) -> Bool {
-        !dynamicSwitchingEnabled || !onBatteryPower
+    static func usesHardwareAcceleration(mode: TerminalRenderingMode, onBatteryPower: Bool) -> Bool {
+        switch mode {
+        case .automatic: !onBatteryPower
+        case .always: true
+        case .never: false
+        }
     }
 
     static func defaultShell() -> String {

@@ -425,8 +425,13 @@ private struct TerminalSettingsContent: View {
             }
 
             Section("Rendering") {
-                Toggle("Automatically conserve energy on battery power", isOn: $s.dynamicMetalRendering)
-                Text("When enabled, the terminal dynamically falls back to a Core Graphics renderer to conserve energy. Changes apply to open terminals.")
+                Picker("Hardware acceleration", selection: $s.renderingMode) {
+                    ForEach(TerminalRenderingMode.allCases) { mode in
+                        Text(mode.displayName).tag(mode)
+                    }
+                }
+                .pickerStyle(.menu)
+                Text("Automatic uses hardware acceleration when plugged in and switches to an energy-saving renderer on battery. Always and Never override automatic switching. Changes apply to open terminals.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

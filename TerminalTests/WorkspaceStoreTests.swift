@@ -52,10 +52,13 @@ struct WorkspaceStoreTests {
         #expect(light.background != dark.background)
     }
 
-    @Test func dynamicMetalRenderingFollowsPowerSourceWhenEnabled() {
-        #expect(TerminalSettings.shouldUseMetal(dynamicSwitchingEnabled: false, onBatteryPower: true))
-        #expect(TerminalSettings.shouldUseMetal(dynamicSwitchingEnabled: true, onBatteryPower: false))
-        #expect(!TerminalSettings.shouldUseMetal(dynamicSwitchingEnabled: true, onBatteryPower: true))
+    @Test func hardwareAccelerationFollowsRenderingModeAndPowerSource() {
+        #expect(TerminalSettings.usesHardwareAcceleration(mode: .automatic, onBatteryPower: false))
+        #expect(!TerminalSettings.usesHardwareAcceleration(mode: .automatic, onBatteryPower: true))
+        #expect(TerminalSettings.usesHardwareAcceleration(mode: .always, onBatteryPower: false))
+        #expect(TerminalSettings.usesHardwareAcceleration(mode: .always, onBatteryPower: true))
+        #expect(!TerminalSettings.usesHardwareAcceleration(mode: .never, onBatteryPower: false))
+        #expect(!TerminalSettings.usesHardwareAcceleration(mode: .never, onBatteryPower: true))
     }
 
     @Test func titleAndSubtitleChoicesUseFocusedPaneInformation() {
