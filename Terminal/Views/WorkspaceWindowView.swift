@@ -18,6 +18,7 @@ import AppKit
 struct WorkspaceWindowView: View {
     @Environment(WorkspaceTabs.self) private var tabs
     @Environment(TerminalSettings.self) private var settings
+    @Environment(\.colorScheme) private var colorScheme
 
     private var activeWorkspace: WorkspaceStore? { tabs.activeWorkspace }
 
@@ -100,7 +101,11 @@ struct WorkspaceWindowView: View {
             }
         }
         .windowToolbarFullScreenVisibility(.onHover)
-        .toolbarBackground(.ultraThinMaterial, for: .windowToolbar)
+        .toolbarBackground(
+            Color(nsColor: Theme.colors(for: settings.appearance, theme: settings.selectedTheme,
+                                       systemIsDark: colorScheme == .dark).background),
+            for: .windowToolbar
+        )
         .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
         .background(WindowAccessor { window in
             configureWindow(window)
