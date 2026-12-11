@@ -281,8 +281,9 @@ struct LocalTerminalNSView: NSViewRepresentable {
                                    systemIsDark: colorScheme == .dark)
         view.nativeForegroundColor = colors.foreground
         view.nativeBackgroundColor = colors.background
-        view.caretColor = colors.caret
+        view.caretColor = colors.foreground
         view.selectedTextBackgroundColor = colors.selectionBackground
+        view.selectedTextForegroundColor = colors.foreground
         let palette = Theme.terminalColors(colors.ansi)
         if coordinator.installedPalette != palette {
             view.installColors(palette)
