@@ -2,6 +2,21 @@
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
     <item>
+        <title>1.4.1</title>
+        <pubDate>Tue, 15 Dec 2026 06:56:40 -0500</pubDate>
+        <link>https://subpop.github.io/Terminal/</link>
+        <sparkle:version>6</sparkle:version>
+        <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
+        <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+        <enclosure url="https://github.com/subpop/Terminal/releases/download/v1.4.1/Terminal-1.4.1.dmg" length="6502179" type="application/octet-stream" sparkle:edSignature="A+QPOFWCak/XG1R9sueBQQkGEIiiSSM7mW0Qz1MdGo8zHi9g42k1ss9LzwWuwT5BDepsz954/Uz9aTRJPs7eAw=="/>
+        <description><![CDATA[<div><div><h2>1.4.1 (6)</h2>
+<ul>
+<li>🌈 Caret and selected text foreground color now use the theme foreground color.</li>
+<li>🪟 Toolbar background now uses the selected theme background color.</li>
+</ul></div></div>]]></description>
+    </item>
+
+    <item>
         <title>1.4</title>
         <pubDate>Wed, 09 Dec 2026 13:37:42 -0500</pubDate>
         <link>https://subpop.github.io/Terminal/</link>
