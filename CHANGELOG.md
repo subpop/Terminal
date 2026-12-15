@@ -1,3 +1,8 @@
+## 1.4.1 (6)
+
+- 🌈 Caret and selected text foreground color now use the theme foreground color.
+- 🪟 Toolbar background now uses the selected theme background color.
+
 ## 1.4 (5)
 
 - 🪟 Fixed a bug where panes were not correctly tracked across rearrangement.
