@@ -62,6 +62,7 @@ private enum SettingsDestination: CaseIterable, Hashable, Identifiable {
     }
 }
 
+// MARK: - Shell Settings
 private struct ShellSettingsContent: View {
     @Environment(TerminalSettings.self) var settings
 
@@ -119,12 +120,15 @@ private struct ShellSettingsContent: View {
     }
 }
 
+// MARK: - General
+
 private struct GeneralContent: View {
     @Environment(TerminalSettings.self) var settings
     let updater: SoftwareUpdater
 
     var body: some View {
         @Bindable var s = settings
+        let fontSizeOptions = Set((6...32).map(Double.init) + [36, 40, 48, settings.fontSize]).sorted()
         Form {
             Section {
                 HStack(spacing: 12) {
@@ -166,9 +170,32 @@ private struct GeneralContent: View {
                 HStack {
                     Text("Font")
                     Spacer()
-                    Text("\(settings.fontName) \(settings.fontSize, format: .number.precision(.fractionLength(0))) pt")
-                        .foregroundStyle(.secondary)
-                    Button("Choose…") { showFontPanel() }
+
+                    Picker("Font", selection: Binding(
+                        get: {
+                            MonospacedFontOption.available.first {
+                                $0.fontName == settings.fontName
+                            }?.fontName ?? settings.terminalFont.fontName
+                        },
+                        set: { settings.fontName = $0 }
+                    )) {
+                        ForEach(MonospacedFontOption.available) { font in
+                            Text(font.familyName)
+                                .font(.custom(font.fontName, size: 13, relativeTo: .body))
+                                .tag(font.fontName)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+
+                    Picker("Size", selection: $s.fontSize) {
+                        ForEach(fontSizeOptions, id: \.self) { size in
+                            Text("\(size, format: .number.precision(.fractionLength(0))) pt")
+                                .tag(size)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
                 }
             }
 
@@ -245,11 +272,9 @@ private struct GeneralContent: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
     }
-
-    private func showFontPanel() {
-        FontPanelCoordinator.shared.show(for: settings)
-    }
 }
+
+// MARK: - Theme
 
 private struct ThemeOption: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -402,6 +427,8 @@ private struct MiniTerminalPreview: View {
     }
 }
 
+// MARK: - Terminal Settings
+
 private struct TerminalSettingsContent: View {
     @Environment(TerminalSettings.self) var settings
 
@@ -470,28 +497,30 @@ private struct TerminalSettingsContent: View {
     }
 }
 
-@MainActor
-private final class FontPanelCoordinator: NSObject {
-    static let shared = FontPanelCoordinator()
-    private var settings: TerminalSettings?
+private struct MonospacedFontOption: Identifiable {
+    let familyName: String
+    let fontName: String
 
-    func show(for settings: TerminalSettings) {
-        self.settings = settings
-        NSFontManager.shared.setSelectedFont(settings.terminalFont, isMultiple: false)
-        NSFontManager.shared.target = self
-        NSFontManager.shared.action = #selector(changeFont(_:))
-        NSFontManager.shared.orderFrontFontPanel(nil)
-    }
+    var id: String { fontName }
 
-    @objc func changeFont(_ sender: NSFontManager) {
-        guard let settings else { return }
-        if let font = sender.selectedFont {
-            settings.fontName = font.fontName
-            settings.fontSize = Double(font.pointSize)
-        } else {
-            let converted = sender.convert(settings.terminalFont)
-            settings.fontName = converted.fontName
-            settings.fontSize = Double(converted.pointSize)
+    static let available: [MonospacedFontOption] = {
+        let fonts = NSFontManager.shared.availableFonts
+            .compactMap { NSFont(name: $0, size: 12) }
+            .filter(\.isFixedPitch)
+        let families = Dictionary(grouping: fonts.compactMap { font -> (String, NSFont)? in
+            guard let familyName = font.familyName else { return nil }
+            return (familyName, font)
+        }, by: \.0)
+
+        return families.compactMap { familyName, entries in
+            let familyFonts = entries.map(\.1)
+            let font = familyFonts.first { font in
+                let traits = font.fontDescriptor.symbolicTraits
+                return !traits.contains(.bold) && !traits.contains(.italic)
+            } ?? familyFonts.first
+            guard let font else { return nil }
+            return MonospacedFontOption(familyName: familyName, fontName: font.fontName)
         }
-    }
+        .sorted { $0.familyName.localizedStandardCompare($1.familyName) == .orderedAscending }
+    }()
 }
