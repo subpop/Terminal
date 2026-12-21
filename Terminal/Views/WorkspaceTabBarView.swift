@@ -19,6 +19,7 @@ struct WorkspaceTabBarView: View {
     @Environment(WorkspaceTabs.self) private var tabs
     @Environment(TerminalSettings.self) private var settings
     @State private var hoveredCloseWorkspaceID: UUID?
+    @State private var isHoveringNewTabButton = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -27,17 +28,29 @@ struct WorkspaceTabBarView: View {
                     .frame(maxWidth: .infinity)
             }
 
-            Button("New Tab", systemImage: "plus") {
+            Button {
                 tabs.addWorkspace()
+            } label: {
+                Image(systemName: "plus")
+                    .frame(width: 28, height: 28)
+                    .contentShape(Circle())
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.plain)
+            .frame(width: 28, height: 28)
+            .background {
+                if isHoveringNewTabButton {
+                    Circle()
+                        .fill(.quaternary)
+                }
+            }
+            .onHover { isHoveringNewTabButton = $0 }
             .help("New Tab (⌘T)")
-            .padding(.horizontal, 8)
         }
         .frame(height: 38)
         .animation(.snappy(duration: 0.24), value: tabs.workspaces.map(\.windowID))
         .background(.bar)
+        .padding([.leading, .trailing], 4)
     }
 
     private func tab(for workspace: WorkspaceStore) -> some View {
@@ -75,16 +88,20 @@ struct WorkspaceTabBarView: View {
             .accessibilityHint("Switch to tab")
             .help(subtitle)
 
-            Button("Close \(title)", systemImage: "xmark") {
-                WorkspaceTabActions.closeWorkspace(workspace.windowID, in: tabs, settings: settings)
+            Button {
+                WorkspaceTabActions.closeWorkspace( workspace.windowID, in: tabs, settings: settings)
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.caption2)
+                    .frame(width: 20, height: 20)
+                    .contentShape(Circle())
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.plain)
-            .font(.caption2)
             .frame(width: 20, height: 20)
             .background {
                 if hoveredCloseWorkspaceID == workspace.windowID {
-                    RoundedRectangle(cornerRadius: 5)
+                    Circle()
                         .fill(.quaternary)
                 }
             }
