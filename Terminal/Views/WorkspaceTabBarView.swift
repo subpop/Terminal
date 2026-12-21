@@ -62,6 +62,29 @@ struct WorkspaceTabBarView: View {
 
         return HStack(spacing: 0) {
             Button {
+                WorkspaceTabActions.closeWorkspace( workspace.windowID, in: tabs, settings: settings)
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.caption2)
+                    .frame(width: 20, height: 20)
+                    .contentShape(Circle())
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.plain)
+            .frame(width: 20, height: 20)
+            .background {
+                if hoveredCloseWorkspaceID == workspace.windowID {
+                    Circle()
+                        .fill(.quaternary)
+                }
+            }
+            .frame(width: 26, height: 34)
+            .onHover { isHovered in
+                hoveredCloseWorkspaceID = isHovered ? workspace.windowID : nil
+            }
+            .help("Close Tab")
+            
+            Button {
                 tabs.selectWorkspace(workspace.windowID)
             } label: {
                 HStack(spacing: 8) {
@@ -87,29 +110,6 @@ struct WorkspaceTabBarView: View {
             .accessibilityLabel(subtitle)
             .accessibilityHint("Switch to tab")
             .help(subtitle)
-
-            Button {
-                WorkspaceTabActions.closeWorkspace( workspace.windowID, in: tabs, settings: settings)
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.caption2)
-                    .frame(width: 20, height: 20)
-                    .contentShape(Circle())
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.plain)
-            .frame(width: 20, height: 20)
-            .background {
-                if hoveredCloseWorkspaceID == workspace.windowID {
-                    Circle()
-                        .fill(.quaternary)
-                }
-            }
-            .frame(width: 26, height: 34)
-            .onHover { isHovered in
-                hoveredCloseWorkspaceID = isHovered ? workspace.windowID : nil
-            }
-            .help("Close Tab")
         }
         .background {
             if isSelected {
