@@ -19,6 +19,7 @@ struct WorkspaceWindowView: View {
     @Environment(WorkspaceTabs.self) private var tabs
     @Environment(TerminalSettings.self) private var settings
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isTerminalPreview) private var isTerminalPreview
 
     private var activeWorkspace: WorkspaceStore? { tabs.activeWorkspace }
 
@@ -107,17 +108,23 @@ struct WorkspaceWindowView: View {
             for: .windowToolbar
         )
         .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
-        .background(WindowAccessor { window in
-            configureWindow(window)
-            window.title = windowTitle
-            window.identifier = NSUserInterfaceItemIdentifier(tabs.windowID.uuidString)
-            window.tabbingMode = .disallowed
-        })
+        .background {
+            if !isTerminalPreview {
+                WindowAccessor { window in
+                    configureWindow(window)
+                    window.title = windowTitle
+                    window.identifier = NSUserInterfaceItemIdentifier(tabs.windowID.uuidString)
+                    window.tabbingMode = .disallowed
+                }
+            }
+        }
         .onChange(of: windowTitle) { _, newTitle in
+            guard !isTerminalPreview else { return }
             NSApp.windows.first(where: { $0.identifier?.rawValue == tabs.windowID.uuidString })?.title = newTitle
         }
         .onChange(of: tabs.activeWorkspaceID) { _, _ in
-            guard let paneID = activeWorkspace?.focusedPaneID else { return }
+            guard !isTerminalPreview,
+                  let paneID = activeWorkspace?.focusedPaneID else { return }
             Task { @MainActor in
                 await Task.yield()
                 LocalTerminalNSView.focus(paneID)
@@ -146,14 +153,16 @@ struct WorkspaceWindowView: View {
 
 #Preview {
     WorkspaceWindowView()
-        .environment(WorkspaceTabs())
+        .environment(WorkspaceTabs(registerInRegistry: false))
         .environment(TerminalSettings())
+        .environment(\.isTerminalPreview, true)
         .frame(width: 800, height: 500)
 }
 
 private struct WorkspaceContentView: View {
     let store: WorkspaceStore
     @Environment(TerminalSettings.self) private var settings
+    @Environment(\.isTerminalPreview) private var isTerminalPreview
 
     var body: some View {
         ZStack {
@@ -187,6 +196,7 @@ private struct WorkspaceContentView: View {
             Text("A process is still running. Closing this pane will terminate it.")
         }
         .task {
+            guard !isTerminalPreview else { return }
             while !Task.isCancelled {
                 for paneID in store.root.leafIDs {
                     if let path = LocalTerminalNSView.processCurrentDirectory(for: paneID) {

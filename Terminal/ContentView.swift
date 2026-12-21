@@ -17,7 +17,13 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(TerminalSettings.self) private var settings
-    @State private var tabs = WorkspaceTabs()
+    @State private var tabs: WorkspaceTabs
+    private let isPreview: Bool
+
+    init(isPreview: Bool = false) {
+        self.isPreview = isPreview
+        _tabs = State(initialValue: WorkspaceTabs(registerInRegistry: !isPreview))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,11 +37,12 @@ struct ContentView: View {
         .animation(.snappy(duration: 0.24), value: tabs.workspaces.count)
         .environment(tabs)
         .environment(settings)
+        .environment(\.isTerminalPreview, isPreview)
         .focusedSceneValue(\.workspaceTabs, tabs)
     }
 }
 
 #Preview {
-    ContentView()
+    ContentView(isPreview: true)
         .environment(TerminalSettings())
 }

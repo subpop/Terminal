@@ -151,7 +151,7 @@ struct WorkspaceTabBarView: View {
 
 #Preview {
     WorkspaceTabBarView()
-        .environment(WorkspaceTabs())
+        .environment(WorkspaceTabs(registerInRegistry: false))
         .environment(TerminalSettings())
 }
 

@@ -19,16 +19,20 @@ final class WorkspaceTabs {
     let windowID = UUID()
     private(set) var workspaces: [WorkspaceStore]
     private(set) var activeWorkspaceID: UUID
+    private let registerInRegistry: Bool
 
     var activeWorkspace: WorkspaceStore? {
         workspaces.first { $0.windowID == activeWorkspaceID }
     }
 
-    init() {
+    init(registerInRegistry: Bool = true) {
+        self.registerInRegistry = registerInRegistry
         let workspace = WorkspaceStore()
         workspaces = [workspace]
         activeWorkspaceID = workspace.windowID
-        WorkspaceRegistry.shared.register(workspace)
+        if registerInRegistry {
+            WorkspaceRegistry.shared.register(workspace)
+        }
     }
 
     @discardableResult
@@ -48,7 +52,9 @@ final class WorkspaceTabs {
         }
         workspaces.append(workspace)
         activeWorkspaceID = workspace.windowID
-        WorkspaceRegistry.shared.register(workspace)
+        if registerInRegistry {
+            WorkspaceRegistry.shared.register(workspace)
+        }
         return workspace
     }
 
@@ -84,7 +90,9 @@ final class WorkspaceTabs {
         guard workspaces.count > 1,
               let index = workspaces.firstIndex(where: { $0.windowID == workspaceID }) else { return nil }
         let workspace = workspaces.remove(at: index)
-        WorkspaceRegistry.shared.unregister(windowID: workspace.windowID)
+        if registerInRegistry {
+            WorkspaceRegistry.shared.unregister(windowID: workspace.windowID)
+        }
         if activeWorkspaceID == workspaceID {
             activeWorkspaceID = workspaces[min(index, workspaces.count - 1)].windowID
         }

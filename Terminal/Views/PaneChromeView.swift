@@ -20,6 +20,7 @@ struct PaneView: View {
     @Environment(WorkspaceStore.self) var store
     @Environment(TerminalSettings.self) private var settings
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isTerminalPreview) private var isTerminalPreview
     private var usesHardwareAcceleration: Bool {
         TerminalSettings.usesHardwareAcceleration(
             mode: settings.renderingMode,
@@ -39,14 +40,20 @@ struct PaneView: View {
             if isSplit {
                 PaneHeaderView(paneID: paneID, title: pane?.title ?? "Terminal")
             }
-            LocalTerminalNSView(paneID: paneID,
-                                deleteSendsControlH: settings.deleteSendsControlH,
-                                optionAsMetaKey: settings.optionAsMetaKey,
-                                bell: settings.bell,
-                                useMetalRenderer: usesHardwareAcceleration)
-                .clipped()
-                .padding(4)
-                .background(Color(nsColor: colors.background))
+            Group {
+                if isTerminalPreview {
+                    TerminalPreviewSurface(foregroundColor: Color(nsColor: colors.foreground))
+                } else {
+                    LocalTerminalNSView(paneID: paneID,
+                                        deleteSendsControlH: settings.deleteSendsControlH,
+                                        optionAsMetaKey: settings.optionAsMetaKey,
+                                        bell: settings.bell,
+                                        useMetalRenderer: usesHardwareAcceleration)
+                }
+            }
+            .clipped()
+            .padding(4)
+            .background(Color(nsColor: colors.background))
         }
         .background(.background)
         .clipShape(.rect(cornerRadius: isSplit ? 10 : 0))
@@ -57,9 +64,11 @@ struct PaneView: View {
             }
         }
         .overlay {
-            PaneDropTarget(paneID: paneID, store: store)
-                .allowsHitTesting(WorkspaceRegistry.shared.draggingPaneID != nil &&
-                                  WorkspaceRegistry.shared.draggingPaneID != paneID)
+            if !isTerminalPreview {
+                PaneDropTarget(paneID: paneID, store: store)
+                    .allowsHitTesting(WorkspaceRegistry.shared.draggingPaneID != nil &&
+                                      WorkspaceRegistry.shared.draggingPaneID != paneID)
+            }
         }
         .shadow(color: isSplit ? Color.black.opacity(0.12) : .clear, radius: 4, x: 0, y: 1)
         .onAppear { if store.focusedPaneID == nil { store.focus(paneID) } }
@@ -76,8 +85,9 @@ private struct PanePreview: View {
     var body: some View {
         PaneView(paneID: store.root.leafIDs[0])
             .environment(store)
-            .environment(WorkspaceTabs())
+            .environment(WorkspaceTabs(registerInRegistry: false))
             .environment(TerminalSettings())
+            .environment(\.isTerminalPreview, true)
             .frame(width: 800, height: 500)
     }
 }
@@ -88,6 +98,7 @@ struct PaneHeaderView: View {
     @Environment(WorkspaceStore.self) private var store
     @Environment(TerminalSettings.self) private var settings
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isTerminalPreview) private var isTerminalPreview
 
     private var colors: Theme.Colors {
         Theme.colors(for: settings.appearance, theme: settings.selectedTheme,
@@ -96,10 +107,20 @@ struct PaneHeaderView: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            PaneDragHandle(paneID: paneID, title: title,
-                           isSSHSession: store.panes[paneID]?.isSSHSession == true,
-                           textColor: colors.foreground, store: store)
-                .frame(maxWidth: .infinity)
+            if isTerminalPreview {
+                HStack(spacing: 6) {
+                    Image(systemName: "terminal")
+                    Text(title)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                PaneDragHandle(paneID: paneID, title: title,
+                               isSSHSession: store.panes[paneID]?.isSSHSession == true,
+                               textColor: colors.foreground, store: store)
+                    .frame(maxWidth: .infinity)
+            }
             Button("Split vertically", systemImage: "rectangle.split.2x1") {
                 store.split(over: paneID, edge: .trailing)
             }
@@ -143,5 +164,6 @@ struct PaneHeaderView: View {
     PaneHeaderView(paneID: UUID(), title: "Terminal")
         .environment(WorkspaceStore())
         .environment(TerminalSettings())
+        .environment(\.isTerminalPreview, true)
         .frame(width: 600)
 }

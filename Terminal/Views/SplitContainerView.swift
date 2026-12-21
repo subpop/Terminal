@@ -74,8 +74,9 @@ private struct SplitContainerPreview: View {
     var body: some View {
         SplitContainerView(node: store.root)
             .environment(store)
-            .environment(WorkspaceTabs())
+            .environment(WorkspaceTabs(registerInRegistry: false))
             .environment(TerminalSettings())
+            .environment(\.isTerminalPreview, true)
             .frame(width: 800, height: 500)
     }
 }
